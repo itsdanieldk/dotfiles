@@ -54,10 +54,3 @@ export STARSHIP_CONFIG=$HOME/.config/starship/starship.toml  # default is ~/.con
 # OrbStack
 # ============================================================
 source ~/.orbstack/shell/init.zsh 2>/dev/null || :
-
-
-# ============================================================
-# Machine-local
-# ============================================================
-# Untracked, like ~/.ssh/config.local. `if`, not `[[ ]] &&`: a missing file must not leave $? at 1.
-if [[ -r ~/.zprofile.local ]]; then source ~/.zprofile.local; fi

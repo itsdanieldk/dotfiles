@@ -1,4 +1,9 @@
-# Shared by every Mac: install reads this, then Brewfile.<profile>, then the untracked Brewfile.local.
+# ============================================================
+# Taps
+# ============================================================
+# Must precede their packages: install walks this file top to bottom and trusts each tap as it's added.
+tap "gigalixir/brew"
+
 
 # ============================================================
 # Formulae
@@ -27,6 +32,7 @@ brew "zoxide"
 
 # --- Shell utilities ---
 brew "fzf"
+brew "mas"
 brew "starship"
 brew "tealdeer"
 brew "zimfw"
@@ -53,11 +59,19 @@ brew "k9s"
 # --- Languages & runtimes ---
 brew "node@24"
 brew "elixir"
+brew "elm"
 brew "pnpm"
+
+# --- Databases ---
+brew "postgresql@17"  # kebabholdet's prod and CI major; keg-only, .zprofile adds its bin
+
+# --- Hosting ---
+brew "gigalixir"
 
 # --- Authoring & linting ---
 brew "actionlint"
 brew "gitleaks"
+brew "marp-cli"
 brew "shellcheck"
 
 
@@ -73,10 +87,14 @@ cask "font-iosevka-term-nerd-font"
 
 # --- Terminal & editors ---
 cask "ghostty"
+cask "jetbrains-toolbox"
 cask "visual-studio-code"
 
 # --- Dev tooling ---
 cask "azure-cli"
+cask "dotnet-sdk"
+cask "orbstack"
+cask "yaak"
 
 # --- AI ---
 cask "claude"
@@ -85,58 +103,45 @@ cask "claude-code@latest"
 # --- Browsers ---
 cask "google-chrome"
 
+# --- Communication & remote access ---
+cask "discord"
+cask "teamviewer"
+
+# --- Media ---
+cask "iina"
+
+# --- Games ---
+cask "battle-net"
+cask "curseforge"
+cask "steam"
+
+# --- Windows compatibility ---
+cask "crossover"
+
 # --- System & hardware ---
 cask "focusrite-control-2"
 cask "logi-options+"
+cask "maccy"
 cask "macs-fan-control"
 cask "monitorcontrol"
 cask "onyx"
+cask "philips-hue-sync"
 cask "thaw"
 
 
 # ============================================================
-# VS Code extensions
+# App Store
 # ============================================================
-# Installed with `code`, which the visual-studio-code cask provides.
-
-# --- Theme & UI ---
-vscode "aaron-bond.better-comments"
-vscode "catppuccin.catppuccin-vsc"
-vscode "catppuccin.catppuccin-vsc-icons"
-vscode "kisstkondoros.vscode-gutter-preview"
-vscode "subframe7536.custom-ui-style"
-vscode "usernamehw.errorlens"
-vscode "wix.vscode-import-cost"
-
-# --- Editing ---
-vscode "alefragnani.bookmarks"
-vscode "alefragnani.project-manager"
-vscode "editorconfig.editorconfig"
-vscode "foxundermoon.shell-format"
-vscode "humao.rest-client"
-vscode "yzhang.markdown-all-in-one"
-
-# --- Git & GitHub ---
-vscode "eamodio.gitlens"
-vscode "github.vscode-github-actions"
-vscode "github.vscode-pull-request-github"
-
-# --- AI ---
-vscode "anthropic.claude-code"
-
-# --- Azure & containers ---
-vscode "ms-vscode-remote.remote-containers"
-vscode "ms-vscode.azurecli"
-
-# --- Web ---
-vscode "bradlc.vscode-tailwindcss"
-vscode "csstools.postcss"
-
-# --- Other languages ---
-vscode "jakebecker.elixir-ls"
-vscode "ms-python.debugpy"
-vscode "ms-python.python"
-vscode "ms-python.vscode-pylance"
-vscode "ms-python.vscode-python-envs"
-vscode "redhat.vscode-xml"
-vscode "redhat.vscode-yaml"
+# mas only installs apps this Apple ID already owns; sign in to the App Store first.
+mas "2FAS - Two Factor Authentication", id: 6443941139
+mas "Amphetamine", id: 937984704
+mas "Blackmagic Disk Speed Test", id: 425264550
+mas "Cinebench", id: 1438772273
+mas "DaisyDisk", id: 411643860
+mas "Highlighter", id: 1385628859
+mas "Keynote Creator Studio", id: 361285480
+mas "Numbers Creator Studio", id: 361304891
+mas "Pages Creator Studio", id: 361309726
+mas "Speedtest", id: 1153157709
+mas "uBlock Origin Lite", id: 6745342698
+mas "Xcode", id: 497799835

@@ -10,7 +10,7 @@ setopt pipefail
 DOTFILES=${0:A:h}
 export HOMEBREW_NO_ANALYTICS=1  # .zprofile isn't linked yet on a fresh machine
 
-# ${1//\%/%%}: print -P would expand a % in a package or profile name.
+# ${1//\%/%%}: print -P would expand a % in a package name.
 info()  { print -P "%F{blue}[INFO]%f  ${1//\%/%%}" }
 ok()    { print -P "%F{green}[OK]%f    ${1//\%/%%}" }
 typeset -a warnings=()
@@ -24,25 +24,21 @@ err()   { print -P "%F{red}[ERROR]%f ${1//\%/%%}" }
 AUTOYES=false
 ALLOW_ADOPT=false
 ALLOW_INSECURE=false
-PROFILE=""
 
 for arg in "$@"; do
     case $arg in
         --yes|-y)        AUTOYES=true ;;
         --adopt)         ALLOW_ADOPT=true ;;
         --allow-insecure) ALLOW_INSECURE=true ;;
-        --profile=?*)    PROFILE=${arg#--profile=} ;;
         -h|--help)
-            print -r -- "Usage: ./install [--yes|-y] [--adopt] [--allow-insecure] [--profile=NAME]
+            print -r -- "Usage: ./install [--yes|-y] [--adopt] [--allow-insecure]
   --yes             Non-interactive (auto-yes to all prompts EXCEPT the
                     security-weakening ones, which are skipped instead).
                     A fresh-machine run needs sudo primed first
                     ('sudo -v'): Homebrew's installer uses 'sudo -n' here.
   --adopt           Allow stow --adopt on conflict (DESTRUCTIVE: moves \$HOME files into the repo)
   --allow-insecure  Also auto-yes the prompts that WEAKEN a security control.
-                    Only meaningful together with --yes.
-  --profile=NAME    Also install Brewfile.NAME (e.g. personal). Remembered in
-                    ~/.config/dotfiles/profile, so later runs need no flag."
+                    Only meaningful together with --yes."
             exit 0
             ;;
         *) err "Unknown flag: $arg"; exit 2 ;;
@@ -153,37 +149,36 @@ handle_tap() {
 }
 
 typeset -A brew_flag=(brew --formula cask --cask)
-typeset -A tool=(mas mas vscode code)
 
-# mas and code can be installed by this same loop, so their lists load on first use.
-load_installed() {
+# mas can be installed by this same loop, so its list loads on first use.
+load_mas() {
     local p
-    case $1 in
-        mas)    for p in ${(f)"$(mas list 2>/dev/null)"}; do installed[mas:${${=p}[1]}]=1; done ;;
-        vscode) for p in ${(f)"$(code --list-extensions 2>/dev/null)"}; do installed[vscode:${p:l}]=1; done ;;
-    esac
-    loaded[$1]=1
+    for p in ${(f)"$(mas list 2>/dev/null)"}; do installed[mas:${${=p}[1]}]=1; done
 }
 
 # FD 3, not stdin: ask()'s read -q would otherwise eat package lines.
 install_brewfile() {
     local line type pkg id key
     while IFS= read -r line <&3; do
-        [[ $line =~ '^(brew|cask|tap|mas|vscode)[[:space:]]+"([^"]+)"(,[[:space:]]*id:[[:space:]]*([0-9]+))?' ]] || continue
+        [[ $line =~ '^(brew|cask|tap|mas)[[:space:]]+"([^"]+)"(,[[:space:]]*id:[[:space:]]*([0-9]+))?' ]] || continue
         type=$match[1] pkg=$match[2] id=${match[4]-} key=$match[1]:${match[2]:t}
         case $type in
             tap)
                 handle_tap "$pkg"
                 continue
                 ;;
-            mas|vscode)
-                if ! command -v ${tool[$type]} &>/dev/null; then
-                    (( ${+loaded[$type]} )) || warn "${tool[$type]} not found, skipping ${type} entries."
-                    loaded[$type]=1
-                    continue
+            mas)
+                if [[ -z $mas_state ]]; then
+                    if command -v mas &>/dev/null; then
+                        load_mas
+                        mas_state=ready
+                    else
+                        warn "mas not found, skipping mas entries."
+                        mas_state=missing
+                    fi
                 fi
-                (( ${+loaded[$type]} )) || load_installed $type
-                [[ $type == mas ]] && key=mas:$id || key=vscode:${pkg:l}
+                [[ $mas_state == ready ]] || continue
+                key=mas:$id
                 ;;
         esac
         (( ${+installed[$key]} )) && { info "'${pkg}' already installed, skipping."; continue }
@@ -191,54 +186,17 @@ install_brewfile() {
         case $type in
             brew|cask) brew install ${brew_flag[$type]} "$pkg" ;;
             mas)       mas install "$id" ;;
-            vscode)    code --install-extension "$pkg" ;;
         esac && installed[$key]=1 || warn "Failed to install ${pkg}, continuing..."  # a later duplicate is skipped
     done 3< $1
 }
 
-# --- Profile ---
-# Brewfile is shared; Brewfile.<profile> and the untracked Brewfile.local add to it, read in that order.
-profile_file=${HOME}/.config/dotfiles/profile
-if [[ -z $PROFILE && -e $profile_file ]]; then
-    PROFILE=$(<$profile_file)
-elif [[ -z $PROFILE ]]; then
-    if $AUTOYES; then
-        warn "No profile set: installing the shared Brewfile only. Re-run with --profile=NAME."
-    else
-        profiles=(${DOTFILES}/Brewfile.*(N:e))
-        read -r "PROFILE?Profile for this Mac (have: ${(j:, :)${profiles:#local}}; blank for shared only): " || PROFILE=""
-    fi
-fi
-if [[ -n $PROFILE && ( ! $PROFILE =~ '^[a-z0-9-]+$' || $PROFILE == local ) ]]; then  # local: Brewfile.local is read anyway
-    warn "Ignoring invalid profile '${PROFILE}'."
-    PROFILE=""
-fi
-if ! $AUTOYES || [[ -n $PROFILE ]]; then
-    mkdir -p ${profile_file:h}
-    print -r -- $PROFILE > $profile_file  # blank too, so a shared-only Mac isn't asked again
-fi
-
-brewfiles=(${DOTFILES}/Brewfile)
-if [[ -n $PROFILE ]]; then
-    if [[ -f ${DOTFILES}/Brewfile.${PROFILE} ]]; then
-        brewfiles+=(${DOTFILES}/Brewfile.${PROFILE})
-    else
-        info "No Brewfile.${PROFILE}; profile '${PROFILE}' adds no packages."
-    fi
-fi
-if [[ -f ${DOTFILES}/Brewfile.local ]]; then
-    brewfiles+=(${DOTFILES}/Brewfile.local)
-fi
-
 if command -v brew &>/dev/null; then
-    typeset -A installed loaded  # loaded: list read, or tool missing and already warned
+    typeset -A installed
+    mas_state=""  # set on the first mas entry: ready, or missing and already warned
     for p in ${(f)"$(brew list --formula 2>/dev/null)"}; do installed[brew:$p]=1; done
     for p in ${(f)"$(brew list --cask 2>/dev/null)"};    do installed[cask:$p]=1; done
 
-    for brewfile in $brewfiles; do
-        info "Reading ${brewfile:t}..."
-        install_brewfile $brewfile
-    done
+    install_brewfile ${DOTFILES}/Brewfile
 
     if command -v tldr &>/dev/null; then
         info "Updating tldr cache..."

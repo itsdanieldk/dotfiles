@@ -31,10 +31,10 @@ zsh, `set -eu` + `pipefail`; shellcheck can't parse it.
 
 Parsed by `install`'s regex, not `brew bundle`; anything else is silently skipped:
 
-    ^(brew|cask|tap|mas|vscode)[[:space:]]+"([^"]+)"(,[[:space:]]*id:[[:space:]]*([0-9]+))?
+    ^(brew|cask|tap|mas)[[:space:]]+"([^"]+)"(,[[:space:]]*id:[[:space:]]*([0-9]+))?
 
-- Read order: `Brewfile` (every Mac) → `Brewfile.<profile>` → untracked `Brewfile.local` (employer tools; the repo is public).
-- 1:1 with the machine: every on-request formula, cask, `mas` app and `vscode` extension is declared. `brew "mas"` and `cask "visual-studio-code"` must come before the entries that need them.
+- One `Brewfile` for every Mac: no profiles, no untracked overlay.
+- 1:1 with the machine: every on-request formula, cask and `mas` app is declared; VS Code extensions aren't managed. `brew "mas"` must come before the `mas` entries.
 - Canonical names only — an alias is re-prompted every run: `brew info --formula --json=v2 <name> | jq -r '.formulae[0].name'`.
 - Taps go in a `# Taps` block above their packages; prefer homebrew-core.
 - New entries go under the matching `# --- Section ---`.
@@ -42,21 +42,21 @@ Parsed by `install`'s regex, not `brew bundle`; anything else is silently skippe
 ## Secrets and ignores
 
 - `/.gitignore` allowlists inside `ssh/`, `claude/`, `gh/`, `k9s/`, `emacs/` and `git/`: **a new tracked file there needs its own `!` line.**
-- `git/.config/git/config-work` and `/Brewfile.local` stay untracked.
+- `git/.config/git/config-work` stays untracked.
 - `git/.config/git/ignore` applies to every repo on the machine; keep it conservative.
 
 ## Load order (wrong order breaks silently)
 
 - `.zimrc`: completion defs → `completion` → fzf-tab → widget wrappers; Catppuccin → syntax highlighting → history-substring-search; autosuggestions last.
-- `.zshrc`: keymap, `WORDCHARS` and plugin vars before zim's `init.zsh`; zstyle overrides, history sizes and `ZSH_HIGHLIGHT_HIGHLIGHTERS` after it. `~/.zshrc.local` just before `starship init`, which stays last.
-- `.zprofile`: `typeset -U path PATH fpath FPATH` first (repeated in `.zshrc` for non-login shells); `~/.zprofile.local` last.
+- `.zshrc`: keymap, `WORDCHARS` and plugin vars before zim's `init.zsh`; zstyle overrides, history sizes and `ZSH_HIGHLIGHT_HIGHLIGHTERS` after it. `starship init` stays last.
+- `.zprofile`: `typeset -U path PATH fpath FPATH` first (repeated in `.zshrc` for non-login shells).
 - Optional sources use `if [[ -r f ]]; then source f; fi`: `[[ ]] && source` leaves `$?=1` and Starship shows ✘1.
 - `ssh/.ssh/config`: first match wins; Includes above `Host *`, which stays last. Never pin `KexAlgorithms` (it strips with `-`); legacy hosts get `+` values in `config.local`.
 - `.gitconfig`: `[includeIf "gitdir/i:~/work/"]` stays last (`/i`: case-insensitive FS). `[delta]` is the single source of truth.
 
 ## Conventions
 
-- `# ====` banners; `install` and Brewfiles add `# --- Sub-section ---`. 4-space indent, 2 for yaml/json.
+- `# ====` banners; `install` and the Brewfile add `# --- Sub-section ---`. 4-space indent, 2 for yaml/json.
 - Comments: one terse line, preferably trailing, only where losing it lets a bug back in. Never restate code.
 - Ghostty and `.gitignore` have no trailing comments (`x  # note` breaks the line): put them on their own line.
 

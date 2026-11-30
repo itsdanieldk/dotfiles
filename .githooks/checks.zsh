@@ -31,24 +31,18 @@ for f in ${(M)files:#(install|zsh/.zshrc|zsh/.zprofile|zsh/.zimrc|.githooks/*)};
 done
 
 
-# --- Brewfiles ---
+# --- Brewfile ---
 # install's regex: any other line shape is silently skipped. Stricter on mas: without id: install runs `mas install ""`.
-brewfiles=(${(M)files:#Brewfile*})  # an array first: inside (( )) the filter would see one joined string
-for f in $brewfiles; do
-    bad=$(content $f | grep -nvE '^[[:space:]]*(#|$)' \
-        | grep -vE '^[0-9]+:((brew|cask|tap|vscode)[[:space:]]+"[^"]+"|mas[[:space:]]+"[^"]+",[[:space:]]*id:[[:space:]]*[0-9]+)')
+if (( ${files[(Ie)Brewfile]} )); then
+    bad=$(content Brewfile | grep -nvE '^[[:space:]]*(#|$)' \
+        | grep -vE '^[0-9]+:((brew|cask|tap)[[:space:]]+"[^"]+"|mas[[:space:]]+"[^"]+",[[:space:]]*id:[[:space:]]*[0-9]+)')
     if [[ -n $bad ]]; then
-        problem "$f: lines install would skip:"
+        problem "Brewfile: lines install would skip:"
         print -u2 -r -- "$bad"
     fi
-done
-
-if (( ${#brewfiles} )); then
-    tracked=(${(f)"$(git ls-files)"})
-    dups=$(for f in ${(M)tracked:#Brewfile*}; do content $f; done \
-        | grep -oE '^(brew|cask|tap|mas|vscode)[[:space:]]+"[^"]+"' | sort | uniq -d)
+    dups=$(content Brewfile | grep -oE '^(brew|cask|tap|mas)[[:space:]]+"[^"]+"' | sort | uniq -d)
     if [[ -n $dups ]]; then
-        problem "declared in more than one Brewfile:"
+        problem "declared more than once in Brewfile:"
         print -u2 -r -- "$dups"
     fi
 fi

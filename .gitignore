@@ -52,9 +52,6 @@ git/.config/git/*
 !git/.config/git/ignore
 !git/.config/git/allowed_signers
 
-# Homebrew: packages for this machine only, such as work tools that shouldn't be public.
-/Brewfile.local
-
 
 # ============================================================
 # macOS noise

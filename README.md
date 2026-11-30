@@ -26,12 +26,10 @@ cd ~/dotfiles && ./install
 ```
 
 `install` asks before each step: Xcode Command Line Tools, Homebrew, the Brewfile packages, stow, then macOS defaults.
-It asks for this Mac's profile once and remembers it. To sync later, `dotup` pulls, refuses a tip not signed by
-`allowed_signers`, and runs `install`.
+To sync later, `dotup` pulls, refuses a tip not signed by `allowed_signers`, and runs `install`.
 
 | Flag | Effect |
 |------|--------|
-| `--profile=NAME` | Add `Brewfile.NAME` to the shared `Brewfile`; remembered in `~/.config/dotfiles/profile` |
 | `--yes`, `-y` | Yes to every prompt except the security-weakening one. Prime sudo first with `sudo -v` |
 | `--adopt` | Resolve stow conflicts by moving `$HOME` files into the repo. **Destructive** — review `git diff` after |
 | `--allow-insecure` | With `--yes`, also accept the security-weakening prompt |
@@ -58,14 +56,8 @@ It asks for this Mac's profile once and remembers it. To sync later, `dotup` pul
 
 ## Homebrew
 
-`install` reads these in order and offers each entry not yet installed. Together they mirror the machine 1:1; the only
-third-party tap is `gigalixir/brew`.
-
-| File | Holds |
-|------|-------|
-| [`Brewfile`](Brewfile) | What every Mac gets |
-| [`Brewfile.personal`](Brewfile.personal) | Games, hardware utilities, personal projects and App Store apps (`--profile=personal`) |
-| `Brewfile.local` | Untracked: this machine only |
+`install` reads [`Brewfile`](Brewfile) and offers each entry not yet installed. It mirrors the machine 1:1 (formulae,
+casks and App Store apps), and the only third-party tap is `gigalixir/brew`.
 
 ## Machine-local files
 
@@ -75,8 +67,6 @@ Untracked and optional; each is read only if it exists.
 |------|-------|
 | `~/.ssh/config.local` | Extra SSH hosts, read before `Host *` |
 | `git/.config/git/config-work` | The work identity for repos under `~/work/` |
-| `~/.zprofile.local`, `~/.zshrc.local` | Machine-only environment, such as a proxy or company CA certificates |
-
 ## macOS defaults
 
 | Area | Changes |

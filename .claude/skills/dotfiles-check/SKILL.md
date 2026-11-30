@@ -21,15 +21,14 @@ read `install` for the `set -eu` traps listed in CLAUDE.md: a bare false `(( ))`
 
 ## 2. Brewfile
 
-`install` reads `Brewfile`, then `Brewfile.<profile>` (the profile is in `~/.config/dotfiles/profile`),
-then the untracked `Brewfile.local`. Check every `Brewfile*` in the repo. Every non-comment,
-non-blank line must match `install`'s regex, or it is silently skipped:
+`install` reads only `Brewfile`. Every non-comment, non-blank line must match `install`'s regex, or
+it is silently skipped:
 
-    ^(brew|cask|tap|mas|vscode)[[:space:]]+"([^"]+)"(,[[:space:]]*id:[[:space:]]*([0-9]+))?
+    ^(brew|cask|tap|mas)[[:space:]]+"([^"]+)"(,[[:space:]]*id:[[:space:]]*([0-9]+))?
 
-Report failures (single quotes, other verbs, `args:` suffixes, a `mas` line without `id:`), and any
-entry declared in more than one file. In reading order, every `tap` must come before the packages
-drawn from it, and `brew "mas"` and `cask "visual-studio-code"` before the `mas` and `vscode` entries.
+Report failures (single quotes, other verbs such as a leftover `vscode`, `args:` suffixes, a `mas`
+line without `id:`), and any entry declared twice. Every `tap` must come before the packages drawn
+from it, and `brew "mas"` before the `mas` entries.
 
 ## 3. Stow and links
 
@@ -67,7 +66,7 @@ must print nothing:
 ## 4. Secrets
 
 Every tracked file in `ssh/`, `claude/`, `gh/`, `k9s/`, `emacs/` and `git/.config/git/` needs a `!` re-include (`git check-ignore --no-index -v <path>`);
-`config-work` and `Brewfile.local` are ignored on purpose and must stay untracked. Nothing sensitive may be tracked: keys,
+`config-work` is ignored on purpose and must stay untracked. Nothing sensitive may be tracked: keys,
 `known_hosts`, `.credentials.json`, history files. The repo is public, so scan history and the
 uncommitted changes:
 
@@ -76,15 +75,12 @@ uncommitted changes:
 
 ## 5. Drift
 
-Compare this machine against the files `install` reads for it. A missing profile file means shared
-only; report it, since `install` will prompt:
-
-    profile=$(<~/.config/dotfiles/profile 2>/dev/null)
-    brewfiles=(Brewfile ${profile:+Brewfile.$profile}(N) Brewfile.local(N))
+Compare this machine against `Brewfile`. Any other `Brewfile.*` on disk is a leftover: `install`
+no longer reads it and git no longer ignores it.
 
 **Brewfile vs Homebrew**, both ways — each direction needs a different source:
 
-    declared=$(cat $brewfiles | grep -oE '^brew "[^"]+"' | cut -d'"' -f2 | sed 's|.*/||' | sort -u)
+    declared=$(cat Brewfile | grep -oE '^brew "[^"]+"' | cut -d'"' -f2 | sed 's|.*/||' | sort -u)
     on_request=$(brew info --json=v2 --installed \
         | jq -r '.formulae[] | select(any(.installed[]; .installed_on_request)) | .name' | sort -u)
     comm -13 <(echo "$declared") <(echo "$on_request")                  # undeclared
@@ -94,19 +90,15 @@ only; report it, since `install` will prompt:
 - _Undeclared_ compares against on-request formulae: `brew list` includes ~100 dependencies, and `brew leaves` lists orphans and misses hand installs that something depends on.
 - _Missing_ compares against `brew list`: a declared formula another one pulled in first isn't marked on-request.
 - Missing under one name and undeclared under another is an **alias** — declare the canonical name (`brew info --formula --json=v2 <name> | jq -r '.formulae[0].name'`).
-- Casks have no dependencies, so `brew list --cask` works both ways. Declared casks come from `cat $brewfiles` too.
+- Casks have no dependencies, so `brew list --cask` works both ways. Declared casks come from `cat Brewfile` too.
 - A deliberate hand install is recorded as a `#` comment in the Brewfile; subtract it.
-- An undeclared package that another profile's Brewfile declares belongs to that profile: either it was installed here by hand, or this machine's profile is wrong.
 
-**App Store and VS Code**, both ways. App Store ids come from the receipts, so `mas` needn't be installed:
+**App Store**, both ways. Ids come from the receipts, so `mas` needn't be installed:
 
-    declared=$(cat $brewfiles | grep -oE '^mas "[^"]+", id: [0-9]+' | grep -oE '[0-9]+$' | sort -u)
+    declared=$(cat Brewfile | grep -oE '^mas "[^"]+", id: [0-9]+' | grep -oE '[0-9]+$' | sort -u)
     owned=$(for a in /Applications/*.app(N); do [[ -d $a/Contents/_MASReceipt ]] \
         && mdls -raw -name kMDItemAppStoreAdamID $a; echo; done | grep -E '^[0-9]+$' | sort -u)
     comm -3 <(echo "$declared") <(echo "$owned")
-
-    comm -3 <(cat $brewfiles | grep -oE '^vscode "[^"]+"' | cut -d'"' -f2 | tr A-Z a-z | sort -u) \
-            <(code --list-extensions | tr A-Z a-z | sort -u)
 
 **Live configs never tracked:** a file under `~/.config/<tool>/` that isn't a repo link, for a tool
 that has no package, is drift — a new package or a deliberate omission.

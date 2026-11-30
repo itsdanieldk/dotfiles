@@ -95,13 +95,6 @@ command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
 
 
 # ============================================================
-# Machine-local
-# ============================================================
-# Untracked, like ~/.ssh/config.local. `if`, not `[[ ]] &&`: Starship would show the missing file's ✘1.
-if [[ -r ~/.zshrc.local ]]; then source ~/.zshrc.local; fi
-
-
-# ============================================================
 # Prompt
 # ============================================================
 command -v starship >/dev/null && eval "$(starship init zsh)"
