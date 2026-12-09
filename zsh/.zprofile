@@ -18,9 +18,8 @@ export HOMEBREW_NO_ANALYTICS=1                  # Homebrew
 # ============================================================
 [[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv zsh)"
 
-# Keg-only: a fresh install leaves these unlinked; node@24 must also shadow marp-cli's newer node.
+# Keg-only: never linked into /opt/homebrew/bin.
 [[ -d /opt/homebrew/opt/postgresql@17/bin ]] && path=(/opt/homebrew/opt/postgresql@17/bin $path)
-[[ -d /opt/homebrew/opt/node@24/bin ]] && path=(/opt/homebrew/opt/node@24/bin $path)
 
 
 # ============================================================
@@ -42,12 +41,6 @@ export PATH="$PATH:$HOME/.dotnet/tools"
 # k9s
 # ============================================================
 export K9S_CONFIG_DIR=$HOME/.config/k9s  # macOS default is ~/Library/Application Support/k9s
-
-
-# ============================================================
-# Starship
-# ============================================================
-export STARSHIP_CONFIG=$HOME/.config/starship/starship.toml  # default is ~/.config/starship.toml
 
 
 # ============================================================

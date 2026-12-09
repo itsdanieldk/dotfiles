@@ -75,7 +75,7 @@ dotup() { git -C ~/dotfiles pull --no-rebase --ff-only --verify-signatures && ~/
 # Shell tools
 # ============================================================
 # fzf
-command -v fzf >/dev/null && source <(fzf --zsh)
+if command -v fzf >/dev/null; then source <(fzf --zsh); fi
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
@@ -91,10 +91,4 @@ export FZF_DEFAULT_OPTS=" \
 --color=border:#414559,label:#c6d0f5"
 
 # zoxide (smart cd)
-command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
-
-
-# ============================================================
-# Prompt
-# ============================================================
-command -v starship >/dev/null && eval "$(starship init zsh)"
+if command -v zoxide >/dev/null; then eval "$(zoxide init zsh)"; fi

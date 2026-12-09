@@ -33,7 +33,6 @@ brew "zoxide"
 # --- Shell utilities ---
 brew "fzf"
 brew "mas"
-brew "starship"
 brew "tealdeer"
 brew "zimfw"
 
@@ -57,7 +56,7 @@ brew "lazydocker"
 brew "k9s"
 
 # --- Languages & runtimes ---
-brew "node@24"
+brew "node"
 brew "elixir"
 brew "elm"
 brew "pnpm"

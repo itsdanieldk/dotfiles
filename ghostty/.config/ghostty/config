@@ -43,6 +43,10 @@ cursor-style-blink = false
 # xterm-ghostty is unknown to most remote hosts; ssh-terminfo installs it, ssh-env falls back.
 shell-integration-features = ssh-env,ssh-terminfo
 
+notify-on-command-finish = unfocused
+notify-on-command-finish-after = 45s
+notify-on-command-finish-action = notify,no-bell
+
 
 # ============================================================
 # Keyboard (macOS conventions)

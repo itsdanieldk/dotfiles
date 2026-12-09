@@ -6,8 +6,8 @@ disable-model-invocation: true
 
 Add a stow package for: $ARGUMENTS
 
-Report the plan before writing anything. CLAUDE.md has the rules for layout, comments, the Brewfile
-and ignores; follow them.
+Report the plan before writing anything. CLAUDE.md has the rules for layout, comments and ignores,
+`.claude/rules/brewfile.md` those for the Brewfile; follow them.
 
 1.  **Find the real config path** relative to `$HOME`, from the tool's docs or `man` page — a wrong
     path is a symlink nothing reads. Prefer `~/.config/<tool>/` when the tool honours `XDG_CONFIG_HOME`.

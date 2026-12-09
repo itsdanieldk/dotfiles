@@ -14,62 +14,27 @@ Each non-hidden top-level dir is a stow package mirroring `$HOME` (`zsh/.zshrc` 
 - **`--no-folding` is mandatory**, or `~/.ssh` and `~/.claude` become repo symlinks and apps write secrets into git.
 - A new file needs a re-stow: `stow -d ~/dotfiles -t ~ --no-folding -R <pkg>`. Edits apply at once.
 - Adding or removing a package: update the README's package table.
+- No `.stow-local-ignore`: it replaces stow's defaults, which skip Emacs's `*~`, `#*#` and `.#*`.
+- Notes for `install`, the Brewfile, shell/ssh/git load order and Emacs are path-scoped rules in `.claude/rules/`.
 
-## install
+## Checks
 
-zsh, `set -eu` + `pipefail`; shellcheck can't parse it.
-
-- arm64 and `/opt/homebrew` only; no `/usr/local` fallback.
-- `set -e`: keep a bare `(( ))`/`[[ ]]` inside `if`; never end a function with `[[ ]] && cmd`.
-- The Brewfile is read on FD 3, or `ask()`'s `read -q` eats its lines.
-- `brew_needs_trust` runs before `jq` exists; both guards at its top are load-bearing.
-- `brew install --formula` is deliberate: a bare install can pick a same-named cask.
-- Failures warn and continue. Fatal only: stow conflict (1), unknown flag (2), non-arm64 (3).
-- Checks: `.githooks/checks.zsh` is the pre-commit hook (`--staged`, on the index) and CI (on the tree); no `set -e` on purpose. `core.hooksPath` is set repo-locally, never in the tracked `.gitconfig`. `/dotfiles-check` is the full run.
-
-## Brewfile
-
-Parsed by `install`'s regex, not `brew bundle`; anything else is silently skipped:
-
-    ^(brew|cask|tap|mas)[[:space:]]+"([^"]+)"(,[[:space:]]*id:[[:space:]]*([0-9]+))?
-
-- One `Brewfile` for every Mac: no profiles, no untracked overlay.
-- 1:1 with the machine: every on-request formula, cask and `mas` app is declared; VS Code extensions aren't managed. `brew "mas"` must come before the `mas` entries.
-- Canonical names only — an alias is re-prompted every run: `brew info --formula --json=v2 <name> | jq -r '.formulae[0].name'`.
-- Taps go in a `# Taps` block above their packages; prefer homebrew-core.
-- New entries go under the matching `# --- Section ---`.
+`.githooks/checks.zsh` is the pre-commit hook (`--staged`, on the index) and CI (on the tree); no `set -e` on purpose. `core.hooksPath` is set repo-locally, never in the tracked `.gitconfig`. `/dotfiles-check` is the full run.
 
 ## Secrets and ignores
 
 - `/.gitignore` allowlists inside `ssh/`, `claude/`, `gh/`, `k9s/`, `emacs/` and `git/`: **a new tracked file there needs its own `!` line.**
-- `git/.config/git/config-work` stays untracked.
+- `git/.config/git/config-work` and `claude/.claude/CLAUDE.md` stay untracked.
 - `git/.config/git/ignore` applies to every repo on the machine; keep it conservative.
-
-## Load order (wrong order breaks silently)
-
-- `.zimrc`: completion defs → `completion` → fzf-tab → widget wrappers; Catppuccin → syntax highlighting → history-substring-search; autosuggestions last.
-- `.zshrc`: keymap, `WORDCHARS` and plugin vars before zim's `init.zsh`; zstyle overrides, history sizes and `ZSH_HIGHLIGHT_HIGHLIGHTERS` after it. `starship init` stays last.
-- `.zprofile`: `typeset -U path PATH fpath FPATH` first (repeated in `.zshrc` for non-login shells).
-- Optional sources use `if [[ -r f ]]; then source f; fi`: `[[ ]] && source` leaves `$?=1` and Starship shows ✘1.
-- `ssh/.ssh/config`: first match wins; Includes above `Host *`, which stays last. Never pin `KexAlgorithms` (it strips with `-`); legacy hosts get `+` values in `config.local`.
-- `.gitconfig`: `[includeIf "gitdir/i:~/work/"]` stays last (`/i`: case-insensitive FS). `[delta]` is the single source of truth.
 
 ## Conventions
 
-- `# ====` banners; `install` and the Brewfile add `# --- Sub-section ---`. 4-space indent, 2 for yaml/json.
+- `# ====` banners; `install` and the Brewfile add `# --- Sub-section ---`.
 - Comments: one terse line, preferably trailing, only where losing it lets a bug back in. Never restate code.
 - Ghostty and `.gitignore` have no trailing comments (`x  # note` breaks the line): put them on their own line.
-
-## Emacs
-
-- Vanilla, terminal-only, for quick edits. Ask before adding a package or setting.
-- `custom-file` lives outside the repo, or Customize writes through the stow link.
-- A `~/.emacs.d` or `~/.emacs` shadows `~/.config/emacs`.
-- No `.stow-local-ignore`: it replaces stow's defaults, which skip Emacs's `*~`, `#*#` and `.#*`.
 
 ## Vendored files
 
 MIT, listed in `LICENSE.md` and the README; keep their licence headers.
 
 - `claude/.claude/statusline.sh` (ClaudeCodeStatusLine): stay bash 3.2-compatible, don't restyle.
-- `emacs/.config/emacs/themes/` (catppuccin/emacs @ `56c3cbe`): verbatim; update both files from one upstream commit.

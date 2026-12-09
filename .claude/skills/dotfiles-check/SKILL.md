@@ -4,7 +4,7 @@ description: Verify this dotfiles repo — zsh syntax, Brewfile parseability aga
 ---
 
 The pre-commit hook and CI run `.githooks/checks.zsh` (zsh syntax, Brewfile lines and duplicates,
-JSON/YAML/TOML parsing, shellcheck, gitleaks); this is the full check on top. Run every check, then report once, grouped.
+JSON/YAML/TOML parsing, Emacs Lisp parens, shellcheck, gitleaks); this is the full check on top. Run every check, then report once, grouped.
 **Read-only and dry runs only — never the real `stow`, `./install` or `brew`.**
 
 ## 1. Syntax and config validation
@@ -16,7 +16,7 @@ JSON/YAML/TOML parsing, shellcheck, gitleaks); this is the full check on top. Ru
 check that `git config --local core.hooksPath` is `.githooks`, or commits skip the hook.
 
 `install` and the zsh files are zsh, so shellcheck can't parse them. A broken `.zshrc` breaks every new terminal. Then
-read `install` for the `set -eu` traps listed in CLAUDE.md: a bare false `(( ))`/`[[ ]]` outside an
+read `install` for the `set -eu` traps listed in `.claude/rules/install.md`: a bare false `(( ))`/`[[ ]]` outside an
 `if`, a function ending in `[[ ]] && cmd`, and the Brewfile loop no longer reading from FD 3.
 
 ## 2. Brewfile
@@ -66,7 +66,7 @@ must print nothing:
 ## 4. Secrets
 
 Every tracked file in `ssh/`, `claude/`, `gh/`, `k9s/`, `emacs/` and `git/.config/git/` needs a `!` re-include (`git check-ignore --no-index -v <path>`);
-`config-work` is ignored on purpose and must stay untracked. Nothing sensitive may be tracked: keys,
+`config-work` and `claude/.claude/CLAUDE.md` are ignored on purpose and must stay untracked. Nothing sensitive may be tracked: keys,
 `known_hosts`, `.credentials.json`, history files. The repo is public, so scan history and the
 uncommitted changes:
 

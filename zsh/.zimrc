@@ -1,12 +1,20 @@
 # ============================================================
 # Modules
 # ============================================================
-# zim's template, minus git, termtitle and the prompt modules; plus archive and run-help.
+# zim's template, minus git and termtitle; plus archive and run-help.
 zmodule environment
 zmodule input
 zmodule utility
 zmodule archive
 zmodule run-help
+
+
+# ============================================================
+# Prompt
+# ============================================================
+zmodule prompt-pwd
+zmodule git-info  # before minimal: it checks ${+functions[git-info]} at load and silently drops git otherwise
+zmodule minimal
 
 
 # ============================================================

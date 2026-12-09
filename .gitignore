@@ -11,6 +11,7 @@
 # Contents, not the directory: git cannot re-include below an excluded parent.
 /.claude/*
 !/.claude/skills/
+!/.claude/rules/
 !/.claude/settings.json
 CLAUDE.local.md
 
@@ -26,7 +27,8 @@ ssh/.ssh/*
 !ssh/.ssh/config
 
 # Claude Code: track only settings + statusline — never runtime state or
-# credentials (e.g. .credentials.json).
+# credentials (e.g. .credentials.json). The global CLAUDE.md is machine-local
+# like config-work: keep it on disk so stow links it.
 claude/.claude/*
 !claude/.claude/settings.json
 !claude/.claude/statusline.sh
@@ -40,10 +42,9 @@ k9s/.config/k9s/*
 !k9s/.config/k9s/config.yaml
 !k9s/.config/k9s/skins/
 
-# Emacs: track only init.el and the vendored themes — never custom.el, auto-save-list/ or packages.
+# Emacs: track only init.el — never custom.el, auto-save-list/ or packages.
 emacs/.config/emacs/*
 !emacs/.config/emacs/init.el
-!emacs/.config/emacs/themes/
 
 # Git: track only the global ignore and allowed_signers — never credentials, which
 # git's credential store can write here. The work identity, config-work, is
