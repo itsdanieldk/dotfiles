@@ -41,7 +41,7 @@ To sync later, `dotup` pulls, refuses a tip not signed by `allowed_signers`, and
 | `bat` | Theme and style |
 | `btop` | Catppuccin theme; `install` seeds `btop.conf`, which btop rewrites on exit |
 | `claude` | Claude Code settings that deny reads of keys, credentials and `.env` files, and git, GitHub and deploy writes; a vendored statusline |
-| `emacs` | Terminal Emacs: wombat, editorconfig, MELPA and `use-package`; Customize writes to an untracked `custom.el` |
+| `emacs` | Terminal Emacs (emacs-plus, run with `-nw`): wombat, editorconfig, MELPA and `use-package`; Customize writes to an untracked `custom.el` |
 | `gh` | GitHub CLI config; the token in `hosts.yml` stays untracked |
 | `ghostty` | IosevkaTerm Nerd Font; left Option as Alt, so right Option still types Danish characters; notifies when a command over 45s finishes in an unfocused tab |
 | `git` | delta, LFS, SSH-signed commits and tags, global ignore |
@@ -56,7 +56,7 @@ To sync later, `dotup` pulls, refuses a tip not signed by `allowed_signers`, and
 ## Homebrew
 
 `install` reads [`Brewfile`](Brewfile) and offers each entry not yet installed. It mirrors the machine 1:1 (formulae,
-casks and App Store apps), and the only third-party tap is `gigalixir/brew`.
+casks and App Store apps). The only third-party taps are `d12frosted/emacs-plus` and `gigalixir/brew`.
 
 ## Machine-local files
 

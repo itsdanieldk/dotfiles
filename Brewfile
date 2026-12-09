@@ -2,6 +2,7 @@
 # Taps
 # ============================================================
 # Must precede their packages: install walks this file top to bottom and trusts each tap as it's added.
+tap "d12frosted/emacs-plus"
 tap "gigalixir/brew"
 
 
@@ -12,7 +13,6 @@ tap "gigalixir/brew"
 # --- Core ---
 brew "stow"
 brew "git"
-brew "emacs"
 
 # --- Unix tools ---
 brew "bash"
@@ -85,6 +85,7 @@ cask "font-iosevka-nerd-font"
 cask "font-iosevka-term-nerd-font"
 
 # --- Terminal & editors ---
+cask "emacs-plus-app"
 cask "ghostty"
 cask "jetbrains-toolbox"
 cask "visual-studio-code"
@@ -112,7 +113,6 @@ cask "iina"
 # --- Games ---
 cask "battle-net"
 cask "curseforge"
-cask "steam"
 
 # --- Windows compatibility ---
 cask "crossover"

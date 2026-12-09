@@ -4,7 +4,7 @@
 typeset -U path PATH fpath FPATH  # brew exports FPATH; nested shells' dupes rebuild the completion dump
 
 export LANG=en_US.UTF-8  # /etc/zprofile falls back to C.UTF-8
-export EDITOR=emacs VISUAL=emacs
+export EDITOR="emacs -nw" VISUAL="emacs -nw"  # emacs-plus is a GUI build
 
 
 # ============================================================
@@ -52,6 +52,7 @@ zstyle ':completion:*:*:*:*:processes' command "ps -u $USERNAME -o pid,user,comm
 # ============================================================
 # Aliases
 # ============================================================
+alias emacs="emacs -nw"  # EDITOR bypasses aliases, so it passes -nw itself
 alias e="emacs"
 
 # Modern CLI replacements
