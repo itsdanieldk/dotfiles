@@ -4,7 +4,7 @@
 typeset -U path PATH fpath FPATH  # brew exports FPATH; nested shells' dupes rebuild the completion dump
 
 export LANG=en_US.UTF-8  # /etc/zprofile falls back to C.UTF-8
-export EDITOR="emacs -nw" VISUAL="emacs -nw"  # emacs-plus is a GUI build
+export EDITOR=nvim VISUAL=nvim
 
 
 # ============================================================
@@ -12,7 +12,7 @@ export EDITOR="emacs -nw" VISUAL="emacs -nw"  # emacs-plus is a GUI build
 # ============================================================
 # Before zim's init, as in its template .zshrc.
 setopt HIST_IGNORE_ALL_DUPS NO_FLOW_CONTROL
-bindkey -e
+bindkey -e  # an EDITOR/VISUAL containing "vi" makes zsh default to the vi keymap
 WORDCHARS=${WORDCHARS//[\/]}
 
 ZSH_AUTOSUGGEST_MANUAL_REBIND=1
@@ -52,8 +52,12 @@ zstyle ':completion:*:*:*:*:processes' command "ps -u $USERNAME -o pid,user,comm
 # ============================================================
 # Aliases
 # ============================================================
-alias emacs="emacs -nw"  # EDITOR bypasses aliases, so it passes -nw itself
+alias emacs="emacs -nw"  # emacs-plus is a GUI build
 alias e="emacs"
+alias vi="nvim"
+alias vim="nvim"
+alias v="nvim"
+alias vimdiff="nvim -d"
 
 # Modern CLI replacements
 # Not under Claude Code: its shell snapshot keeps aliases, and agents parse ls and cat output.

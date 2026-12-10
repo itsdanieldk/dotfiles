@@ -27,6 +27,7 @@ brew "bat"
 brew "dust"
 brew "eza"
 brew "fd"
+brew "neovim"
 brew "ripgrep"
 brew "zoxide"
 

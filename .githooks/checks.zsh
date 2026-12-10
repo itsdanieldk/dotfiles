@@ -75,6 +75,15 @@ if command -v emacs >/dev/null; then
 fi
 
 
+# --- Ghostty ---
+# =(…) only expands as a whole word, hence the anonymous function.
+ghostty=/Applications/Ghostty.app/Contents/MacOS/ghostty
+if [[ -x $ghostty ]] && (( ${files[(Ie)ghostty/.config/ghostty/config]} )); then
+    () { $ghostty +validate-config --config-file=$1 } =(content ghostty/.config/ghostty/config) \
+        || problem "invalid Ghostty config: ghostty/.config/ghostty/config"
+fi
+
+
 # --- Shell scripts ---
 if command -v shellcheck >/dev/null; then
     for f in ${(M)files:#*.sh}; do

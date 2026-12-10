@@ -70,6 +70,52 @@ keybind = cmd+shift+r=reload_config
 
 
 # ============================================================
+# Vi mode
+# ============================================================
+# A key table, so plain and ctrl letters stay with the shell outside it.
+keybind = ctrl+shift+space=activate_key_table:vi
+keybind = vi/catch_all=ignore
+
+# Scroll
+keybind = vi/j=scroll_page_lines:1
+keybind = vi/k=scroll_page_lines:-1
+keybind = vi/ctrl+e=scroll_page_lines:1
+keybind = vi/ctrl+y=scroll_page_lines:-1
+keybind = vi/ctrl+d=scroll_page_fractional:0.5
+keybind = vi/ctrl+u=scroll_page_fractional:-0.5
+keybind = vi/ctrl+f=scroll_page_down
+keybind = vi/ctrl+b=scroll_page_up
+keybind = vi/g>g=scroll_to_top
+keybind = vi/shift+g=scroll_to_bottom
+
+# Prompts ({ } need right Option, which triggers can't match)
+keybind = vi/shift+k=jump_to_prompt:-1
+keybind = vi/shift+j=jump_to_prompt:1
+
+# Search
+# Danish / is shift+7: triggers match the unmodified codepoint
+keybind = vi/shift+7=start_search
+keybind = vi/n=navigate_search:next
+keybind = vi/shift+n=navigate_search:previous
+
+# Splits
+keybind = vi/ctrl+h=goto_split:left
+keybind = vi/ctrl+j=goto_split:down
+keybind = vi/ctrl+k=goto_split:up
+keybind = vi/ctrl+l=goto_split:right
+keybind = vi/ctrl+shift+h=resize_split:left,10
+keybind = vi/ctrl+shift+j=resize_split:down,10
+keybind = vi/ctrl+shift+k=resize_split:up,10
+keybind = vi/ctrl+shift+l=resize_split:right,10
+
+# Exit
+keybind = vi/q=deactivate_key_table
+keybind = chain=scroll_to_bottom
+keybind = vi/escape=deactivate_key_table
+keybind = chain=scroll_to_bottom
+
+
+# ============================================================
 # Theme
 # ============================================================
 theme = catppuccin-frappe
