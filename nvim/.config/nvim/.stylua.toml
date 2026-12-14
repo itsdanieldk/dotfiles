@@ -1,0 +1,3 @@
+# Repeats .editorconfig: files opened via ~/.config/nvim symlinks are outside its reach.
+indent_type = "Spaces"
+indent_width = 2

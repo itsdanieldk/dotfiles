@@ -71,10 +71,6 @@ alias lg="lazygit"
 alias lzd="lazydocker"  # not ld: that shadows the system linker
 alias hs='history 1 | grep'
 
-# Sync this Mac with the repo: pull, then install whatever is new.
-# The tip must be signed by allowed_signers; --no-rebase, since pull.rebase ignores --verify-signatures.
-dotup() { git -C ~/dotfiles pull --no-rebase --ff-only --verify-signatures && ~/dotfiles/install "$@" }
-
 
 # ============================================================
 # Shell tools

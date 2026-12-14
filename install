@@ -128,75 +128,18 @@ fi
 # ============================================================
 # Brewfile packages
 # ============================================================
-brew_needs_trust() {
-    brew trust --help &>/dev/null && command -v jq &>/dev/null || return 1
-    ! brew trust --json v1 2>/dev/null | jq -e --arg t "$1" '.taps | index($t)' >/dev/null
-}
-
-handle_tap() {
-    local tap=$1
-    if (( ! ${${(f)"$(brew tap)"}[(Ie)$tap]} )); then  # not grep -q: under pipefail its early exit SIGPIPEs brew
-        ask "Add and trust tap '${tap}'?" || return 0
-        brew tap "$tap" || { warn "Failed to tap ${tap}, continuing..."; return 0 }
-    elif ! brew_needs_trust "$tap"; then
-        info "tap '${tap}' already added, skipping."
-        return 0
-    else
-        ask "Tap '${tap}' is added but NOT trusted — trust it?" \
-            || { warn "${tap} left untrusted; its formulae will fail to install."; return 0 }
-    fi
-    brew trust --tap "$tap" || warn "Failed to trust ${tap}; its formulae will fail to install."
-}
-
-typeset -A brew_flag=(brew --formula cask --cask)
-
-# mas can be installed by this same loop, so its list loads on first use.
-load_mas() {
-    local p
-    for p in ${(f)"$(mas list 2>/dev/null)"}; do installed[mas:${${=p}[1]}]=1; done
-}
-
-# FD 3, not stdin: ask()'s read -q would otherwise eat package lines.
-install_brewfile() {
-    local line type pkg id key
-    while IFS= read -r line <&3; do
-        [[ $line =~ '^(brew|cask|tap|mas)[[:space:]]+"([^"]+)"(,[[:space:]]*id:[[:space:]]*([0-9]+))?' ]] || continue
-        type=$match[1] pkg=$match[2] id=${match[4]-} key=$match[1]:${match[2]:t}
-        case $type in
-            tap)
-                handle_tap "$pkg"
-                continue
-                ;;
-            mas)
-                if [[ -z $mas_state ]]; then
-                    if command -v mas &>/dev/null; then
-                        load_mas
-                        mas_state=ready
-                    else
-                        warn "mas not found, skipping mas entries."
-                        mas_state=missing
-                    fi
-                fi
-                [[ $mas_state == ready ]] || continue
-                key=mas:$id
-                ;;
-        esac
-        (( ${+installed[$key]} )) && { info "'${pkg}' already installed, skipping."; continue }
-        ask "Install ${type} '${pkg}'?" || continue
-        case $type in
-            brew|cask) brew install ${brew_flag[$type]} "$pkg" ;;
-            mas)       mas install "$id" ;;
-        esac && installed[$key]=1 || warn "Failed to install ${pkg}, continuing..."  # a later duplicate is skipped
-    done 3< $1
-}
-
+# --no-upgrade: install adds what's missing; upgrading is a deliberate `brew upgrade`.
 if command -v brew &>/dev/null; then
-    typeset -A installed
-    mas_state=""  # set on the first mas entry: ready, or missing and already warned
-    for p in ${(f)"$(brew list --formula 2>/dev/null)"}; do installed[brew:$p]=1; done
-    for p in ${(f)"$(brew list --cask 2>/dev/null)"};    do installed[cask:$p]=1; done
-
-    install_brewfile ${DOTFILES}/Brewfile
+    brewfile=${DOTFILES}/Brewfile
+    if missing=$(brew bundle check --verbose --no-upgrade --file=$brewfile 2>&1); then
+        info "Brewfile already satisfied, skipping."
+    else
+        print -r -- "$missing"
+        if ask "Install the missing Brewfile packages?"; then
+            brew bundle install --no-upgrade --file=$brewfile \
+                || warn "brew bundle reported failures above, continuing..."
+        fi
+    fi
 
     if command -v tldr &>/dev/null; then
         info "Updating tldr cache..."

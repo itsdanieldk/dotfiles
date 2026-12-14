@@ -31,7 +31,8 @@ Report the plan before writing anything. CLAUDE.md has the rules for layout, com
     `install` seed the rest.
 
 4.  **Add it to the Brewfile** under the right `# --- Section ---`, by canonical name. If it needs a
-    tap, say so explicitly — the user should weigh trusting a third party.
+    tap, say so explicitly — the user should weigh trusting a third party. Once they agree, the
+    `tap` line gets `trusted: true`.
 5.  **Add a row to the README's package table.**
 6.  **Verify, don't stow:** `stow -d ~/dotfiles -t ~ --no-folding -n -R <tool>`, plus `zsh -n install`
     if `install` changed. Remind the user that a new package needs a stow before it takes effect.

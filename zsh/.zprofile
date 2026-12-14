@@ -46,4 +46,4 @@ export K9S_CONFIG_DIR=$HOME/.config/k9s  # macOS default is ~/Library/Applicatio
 # ============================================================
 # OrbStack
 # ============================================================
-source ~/.orbstack/shell/init.zsh 2>/dev/null || :
+if [[ -r ~/.orbstack/shell/init.zsh ]]; then source ~/.orbstack/shell/init.zsh; fi

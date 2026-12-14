@@ -32,13 +32,11 @@ done
 
 
 # --- Brewfile ---
-# install's regex: any other line shape is silently skipped. Stricter on mas: without id: install runs `mas install ""`.
 if (( ${files[(Ie)Brewfile]} )); then
-    bad=$(content Brewfile | grep -nvE '^[[:space:]]*(#|$)' \
-        | grep -vE '^[0-9]+:((brew|cask|tap)[[:space:]]+"[^"]+"|mas[[:space:]]+"[^"]+",[[:space:]]*id:[[:space:]]*[0-9]+)')
-    if [[ -n $bad ]]; then
-        problem "Brewfile: lines install would skip:"
-        print -u2 -r -- "$bad"
+    # brew bundle's own parser: unknown verbs and a mas line without id: fail here instead of at install.
+    if command -v brew >/dev/null; then
+        content Brewfile | HOMEBREW_NO_AUTO_UPDATE=1 brew bundle list --all --file=- >/dev/null \
+            || problem "Brewfile: brew bundle can't parse it"
     fi
     dups=$(content Brewfile | grep -oE '^(brew|cask|tap|mas)[[:space:]]+"[^"]+"' | sort | uniq -d)
     if [[ -n $dups ]]; then
@@ -88,6 +86,15 @@ fi
 if command -v shellcheck >/dev/null; then
     for f in ${(M)files:#*.sh}; do
         content $f | shellcheck -S warning -e SC1091 - || problem "shellcheck: $f"
+    done
+fi
+
+
+# --- Lua ---
+# Syntax errors and drift from .stylua.toml, which format-on-save enforces.
+if command -v stylua >/dev/null; then
+    for f in ${(M)files:#*.lua}; do
+        content $f | stylua --check --stdin-filepath $f - >/dev/null || problem "stylua: $f"
     done
 fi
 

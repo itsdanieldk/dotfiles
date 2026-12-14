@@ -11,7 +11,7 @@ Every non-hidden top-level directory is a stow package that mirrors `$HOME`: `zs
 interactive `./install` sets up the rest.
 
 - **Leaf-only symlinks** — `--no-folding` keeps `~/.ssh` and `~/.claude` real directories, so secrets stay out of git
-- **One installer** — asks before each step and each package, and skips what is already there
+- **One installer** — asks before each step, and skips what is already there
 - **Catppuccin Frappé everywhere** — Ghostty, Neovim, bat, btop, delta, fzf, k9s, lazygit
 - **Private by default** — telemetry off, allowlist `.gitignore`s for credentials
 - **Checked** — a pre-commit hook and CI run gitleaks, zsh syntax, shellcheck, config parsing and Brewfile lint
@@ -26,7 +26,6 @@ cd ~/dotfiles && ./install
 ```
 
 `install` asks before each step: Xcode Command Line Tools, Homebrew, the Brewfile packages, stow, then macOS defaults.
-To sync later, `dotup` pulls, refuses a tip not signed by `allowed_signers`, and runs `install`.
 
 | Flag | Effect |
 |------|--------|
@@ -43,12 +42,12 @@ To sync later, `dotup` pulls, refuses a tip not signed by `allowed_signers`, and
 | `claude` | Claude Code settings that deny reads of keys, credentials and `.env` files, and git, GitHub and deploy writes; a vendored statusline |
 | `emacs` | Terminal Emacs (emacs-plus, run with `-nw`): wombat, editorconfig, MELPA and `use-package`; Customize writes to an untracked `custom.el` |
 | `gh` | GitHub CLI config; the token in `hosts.yml` stays untracked |
-| `ghostty` | IosevkaTerm Nerd Font; left Option as Alt, so right Option still types Danish characters; notifies when a command over 45s finishes in an unfocused tab; `ctrl+shift+space` vi mode for scrollback, search and splits |
+| `ghostty` | IosevkaTerm Nerd Font Mono; left Option as Alt, so right Option still types Danish characters; notifies when a command over 45s finishes in an unfocused tab; `ctrl+shift+space` vi mode for scrollback, search and splits |
 | `git` | delta, LFS, SSH-signed commits and tags, global ignore |
 | `hushlogin` | Silences "Last login" |
 | `k9s` | Transparent Catppuccin skin; `.zprofile` points `K9S_CONFIG_DIR` at `~/.config/k9s` |
 | `lazygit` | Catppuccin theme, delta diffs |
-| `nvim` | Catppuccin theme via the built-in `vim.pack`, system clipboard; `æ`/`ø` stand in for `[`/`]` on the Danish layout |
+| `nvim` | lazy.nvim with Catppuccin, lualine, Neo-tree, Telescope, Treesitter, gitsigns, which-key and snacks (dashboard, notifier, zen); Mason-installed `lua_ls` and `elixirls`; blink.cmp completion; conform.nvim formatting (stylua, mix, prettier); system clipboard; `æ`/`ø` stand in for `[`/`]` on the Danish layout |
 | `ssh` | Keychain agent, hardened algorithms |
 | `zsh` | zimfw with the minimal prompt, completions, fzf-tab, syntax highlighting, substring search and autosuggestions; fzf, zoxide |
 
@@ -56,8 +55,10 @@ To sync later, `dotup` pulls, refuses a tip not signed by `allowed_signers`, and
 
 ## Homebrew
 
-`install` reads [`Brewfile`](Brewfile) and offers each entry not yet installed. It mirrors the machine 1:1 (formulae,
-casks and App Store apps). The only third-party taps are `d12frosted/emacs-plus` and `gigalixir/brew`.
+`install` lists what [`Brewfile`](Brewfile) declares but the machine lacks, asks once, and runs
+`brew bundle install --no-upgrade`; upgrades stay a deliberate `brew upgrade`. It mirrors the machine 1:1 (formulae,
+casks and App Store apps). The only third-party taps are `d12frosted/emacs-plus` and `gigalixir/brew`, both declared
+`trusted: true`.
 
 ## Machine-local files
 

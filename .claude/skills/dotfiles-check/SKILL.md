@@ -1,10 +1,10 @@
 ---
 name: dotfiles-check
-description: Verify this dotfiles repo — zsh syntax, Brewfile parseability against install's regex, stow dry-runs for every package, missing and dangling links, the secrets allowlists and gitleaks, and drift between the Brewfile, Homebrew and the README.
+description: Verify this dotfiles repo — zsh syntax, Brewfile validity with brew bundle, stow dry-runs for every package, missing and dangling links, the secrets allowlists and gitleaks, and drift between the Brewfile, Homebrew and the README.
 ---
 
 The pre-commit hook and CI run `.githooks/checks.zsh` (zsh syntax, Brewfile lines and duplicates,
-JSON/YAML/TOML parsing, Emacs Lisp parens, shellcheck, gitleaks); this is the full check on top. Run every check, then report once, grouped.
+JSON/YAML/TOML parsing, Emacs Lisp parens, shellcheck, stylua, gitleaks); this is the full check on top. Run every check, then report once, grouped.
 **Read-only and dry runs only — never the real `stow`, `./install` or `brew`.**
 
 ## 1. Syntax and config validation
@@ -17,18 +17,19 @@ check that `git config --local core.hooksPath` is `.githooks`, or commits skip t
 
 `install` and the zsh files are zsh, so shellcheck can't parse them. A broken `.zshrc` breaks every new terminal. Then
 read `install` for the `set -eu` traps listed in `.claude/rules/install.md`: a bare false `(( ))`/`[[ ]]` outside an
-`if`, a function ending in `[[ ]] && cmd`, and the Brewfile loop no longer reading from FD 3.
+`if`, and a function ending in `[[ ]] && cmd`.
 
 ## 2. Brewfile
 
-`install` reads only `Brewfile`. Every non-comment, non-blank line must match `install`'s regex, or
-it is silently skipped:
+`install` runs `brew bundle install --no-upgrade` on `Brewfile`. It must parse, and this machine
+should satisfy it:
 
-    ^(brew|cask|tap|mas)[[:space:]]+"([^"]+)"(,[[:space:]]*id:[[:space:]]*([0-9]+))?
+    HOMEBREW_NO_AUTO_UPDATE=1 brew bundle list --all --file=Brewfile >/dev/null
+    HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --verbose --no-upgrade --file=Brewfile
 
-Report failures (single quotes, other verbs such as a leftover `vscode`, `args:` suffixes, a `mas`
-line without `id:`), and any entry declared twice. Every `tap` must come before the packages drawn
-from it, and `brew "mas"` before the `mas` entries.
+Report parse errors, missing entries, and any entry declared twice. Every `tap` needs
+`trusted: true` and must come before the packages drawn from it, and `brew "mas"` before the `mas`
+entries.
 
 ## 3. Stow and links
 

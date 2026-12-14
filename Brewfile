@@ -1,9 +1,9 @@
 # ============================================================
 # Taps
 # ============================================================
-# Must precede their packages: install walks this file top to bottom and trusts each tap as it's added.
-tap "d12frosted/emacs-plus"
-tap "gigalixir/brew"
+# trusted: true is the trust decision; brew bundle applies it before loading the tap.
+tap "d12frosted/emacs-plus", trusted: true
+tap "gigalixir/brew", trusted: true
 
 
 # ============================================================
@@ -29,6 +29,7 @@ brew "eza"
 brew "fd"
 brew "neovim"
 brew "ripgrep"
+brew "tree-sitter-cli"  # nvim-treesitter's main branch builds parsers with it
 brew "zoxide"
 
 # --- Shell utilities ---
@@ -72,7 +73,9 @@ brew "gigalixir"
 brew "actionlint"
 brew "gitleaks"
 brew "marp-cli"
+brew "prettier"
 brew "shellcheck"
+brew "stylua"
 
 
 # ============================================================
