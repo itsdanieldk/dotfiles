@@ -52,8 +52,6 @@ zstyle ':completion:*:*:*:*:processes' command "ps -u $USERNAME -o pid,user,comm
 # ============================================================
 # Aliases
 # ============================================================
-alias emacs="emacs -nw"  # emacs-plus is a GUI build
-alias e="emacs"
 alias vi="nvim"
 alias vim="nvim"
 alias v="nvim"
@@ -67,6 +65,8 @@ if [[ -z ${CLAUDECODE-} ]]; then
 fi
 alias ll="eza -la --icons=auto --git"
 alias lt="eza --tree --icons=auto --level=2"
+alias lk="ll --sort=size"  # zim's lk and lc pass ls flags that eza misreads or rejects
+alias lc="ll --sort=changed --time=changed"
 alias lg="lazygit"
 alias lzd="lazydocker"  # not ld: that shadows the system linker
 alias hs='history 1 | grep'

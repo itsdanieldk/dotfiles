@@ -186,6 +186,17 @@ if command -v btop &>/dev/null; then
     fi
 fi
 
+# --- AeroSpaceBar config path ---
+# The app saves by atomic replace, which would turn the stowed symlink into a real file: point it at the repo copy.
+if [[ -d /Applications/AeroSpaceBar.app ]]; then
+    bar_conf="${DOTFILES}/aerospacebar/.config/aerospacebar/aerospacebar.toml"
+    bar_key=com.aerospacebar.preferences.configFilePath
+    if [[ $(defaults read com.rdrkr.AeroSpaceBar $bar_key 2>/dev/null) != $bar_conf ]]; then
+        defaults write com.rdrkr.AeroSpaceBar $bar_key -string "$bar_conf"
+        ok "AeroSpaceBar reads its config from the repo; relaunch it if it's running."
+    fi
+fi
+
 # --- Git hooks ---
 # Repo-local config, not the tracked .gitconfig: every commit here runs .githooks/checks.zsh.
 if command -v git &>/dev/null \
@@ -240,21 +251,29 @@ fi
 
 # --- Desktop & Dock ---
 if ask "Apply macOS Desktop & Dock defaults?"; then
+    defaults write com.apple.dock orientation -string left
+    defaults write com.apple.dock autohide -bool true
+    defaults write com.apple.dock autohide-time-modifier -float 0.15
     defaults write com.apple.dock minimize-to-application -bool true
     defaults write com.apple.dock show-recents -bool false
     defaults write com.apple.dock mru-spaces -bool false          # don't reorder Spaces by recent use
     defaults write com.apple.dock expose-animation-duration -float 0.1
-    defaults write com.apple.dock tilesize -int 46
+    defaults write com.apple.dock tilesize -int 36
     defaults write com.apple.dock magnification -bool true
-    defaults write com.apple.dock largesize -int 106
+    defaults write com.apple.dock largesize -int 64
     defaults write com.apple.dock wvous-br-corner -int 1          # bottom-right hot corner off; macOS ships Quick Note
     defaults write com.apple.dock wvous-br-modifier -int 0
     defaults write com.apple.WindowManager EnableStandardClickToShowDesktop -bool false  # wallpaper click keeps windows
     defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
+    defaults write com.apple.WindowManager EnableTilingByEdgeDrag -bool false     # macOS tiling fights AeroSpace
+    defaults write com.apple.WindowManager EnableTopTilingByEdgeDrag -bool false
+    defaults write com.apple.dock expose-group-apps -bool true    # AeroSpace parks windows off-screen; ungrouped, Mission Control shrinks them
+    defaults write NSGlobalDomain NSWindowShouldDragOnGesture -bool true  # ctrl-cmd-drag moves a window from any point
+    defaults write NSGlobalDomain NSAutomaticWindowAnimationsEnabled -bool false  # new windows snap straight into their tile
     defaults write com.apple.WindowManager StandardHideDesktopIcons -bool true
     defaults write com.apple.WindowManager HideDesktop -bool true
     killall Dock 2>/dev/null || true
-    ok "Desktop & Dock: 46 px tiles magnifying to 106 px, no recent apps, Spaces keep their order, no Quick Note hot corner, and clicking the wallpaper no longer hides windows."
+    ok "Desktop & Dock: hidden on the left edge, 36 px tiles magnifying to 64 px, no recent apps, Spaces keep their order, no Quick Note hot corner, clicking the wallpaper no longer hides windows, Mission Control groups windows by app, no drag-to-edge tiling, no window-opening animation, and ctrl-cmd-drag moves windows."
 fi
 
 # --- Keyboard ---
@@ -276,7 +295,17 @@ if ask "Apply macOS keyboard defaults?"; then
     # Off means a held key repeats instead of opening the accent picker, which
     # is what makes the repeat rates above apply everywhere.
     defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
-    ok "Keyboard: faster key repeat, no autocorrect or smart quotes, Tab reaches every control, and the Globe key does nothing. Log out for key repeat to take effect."
+    # Hyperkey: Caps Lock is Esc on tap and cmd-alt-ctrl on hold; with Shift in, AeroSpace's Caps+key layer never fires.
+    if [[ -d /Applications/Hyperkey.app ]]; then
+        killall Hyperkey 2>/dev/null || true
+        defaults write com.knollsoft.Hyperkey keyRemap -int 1
+        defaults write com.knollsoft.Hyperkey capsLockRemapped -int 2
+        defaults write com.knollsoft.Hyperkey hyperFlags -int 1835008      # NSEvent control|option|command, no shift
+        defaults write com.knollsoft.Hyperkey quickHyperKeycode -int 53    # kVK_Escape
+        defaults write com.knollsoft.Hyperkey hideMenuBarIcon -int 1
+        open -a Hyperkey || warn "Could not relaunch Hyperkey; open it by hand."
+    fi
+    ok "Keyboard: faster key repeat, no autocorrect or smart quotes, Tab reaches every control, the Globe key does nothing, and Caps Lock is Esc on tap and ⌃⌥⌘ on hold. Log out for key repeat to take effect."
 fi
 
 # --- Screenshots ---

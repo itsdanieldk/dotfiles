@@ -248,7 +248,6 @@ One week at a time. Reach for the rest through which-key until they stick.
 | `<C-e>` | Cancel |
 | `<C-space>` | Open the menu, or toggle docs |
 | `<C-b>` / `<C-f>` | Scroll docs |
-| `<C-k>` | Toggle signature help |
 | `<Tab>` / `<S-Tab>` | Next / previous snippet field |
 
 ### Inside Neo-tree

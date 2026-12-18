@@ -12,8 +12,8 @@ interactive `./install` sets up the rest.
 
 - **Leaf-only symlinks** — `--no-folding` keeps `~/.ssh` and `~/.claude` real directories, so secrets stay out of git
 - **One installer** — asks before each step, and skips what is already there
-- **Catppuccin Frappé everywhere** — Ghostty, Neovim, bat, btop, delta, fzf, k9s, lazygit
-- **Private by default** — telemetry off, allowlist `.gitignore`s for credentials
+- **Catppuccin Frappé everywhere** — Ghostty, Neovim, AeroSpaceBar, riftborders, bat, btop, delta, fzf, k9s, lazygit
+- **Private by default** — telemetry off except in Claude Code, allowlist `.gitignore`s for credentials
 - **Checked** — a pre-commit hook and CI run gitleaks, zsh syntax, shellcheck, config parsing and Brewfile lint
 
 > **Apple Silicon only.** Every Homebrew path assumes `/opt/homebrew`, and `install` exits on an Intel Mac.
@@ -37,17 +37,19 @@ cd ~/dotfiles && ./install
 
 | Package | Contents |
 |---------|----------|
+| `aerospace` | AeroSpace config based on the upstream default: six workspaces with apps pinned to them, 8 px gaps, and Option moved to Caps Lock, so Option still types `[ ] { } \`; Hyperkey makes Caps Lock Esc on tap and ⌃⌥⌘ on hold; starts at login and launches AeroSpaceBar and riftborders |
+| `aerospacebar` | AeroSpaceBar config: a flat native look in Catppuccin Frappé colours with a capsule behind the active workspace only (`background-opacity` must stay above 0, or it disappears), the focused app's name, all six workspaces shown even when empty; `install` points the app at the repo file, because its saves would replace the symlink |
 | `bat` | Theme and style |
 | `btop` | Catppuccin theme; `install` seeds `btop.conf`, which btop rewrites on exit |
 | `claude` | Claude Code settings that deny reads of keys, credentials and `.env` files, and git, GitHub and deploy writes; a vendored statusline |
-| `emacs` | Terminal Emacs (emacs-plus, run with `-nw`): wombat, editorconfig, MELPA and `use-package`; Customize writes to an untracked `custom.el` |
 | `gh` | GitHub CLI config; the token in `hosts.yml` stays untracked |
-| `ghostty` | IosevkaTerm Nerd Font Mono; left Option as Alt, so right Option still types Danish characters; `ctrl+shift+space` vi mode for scrollback, search and splits |
+| `ghostty` | IosevkaTerm Nerd Font Mono; left Option as Alt, so right Option still types Danish characters; `ctrl+shift+space` vi mode for scrollback, search and splits; Caps Lock+Enter toggles the quick terminal from any app |
 | `git` | delta, LFS, SSH-signed commits and tags, global ignore |
 | `hushlogin` | Silences "Last login" |
 | `k9s` | Transparent Catppuccin skin; `.zprofile` points `K9S_CONFIG_DIR` at `~/.config/k9s` |
 | `lazygit` | Catppuccin theme, delta diffs |
 | `nvim` | lazy.nvim with Catppuccin, lualine, Neo-tree, Telescope, Treesitter, gitsigns, which-key and snacks (dashboard, notifier, zen, lazygit, terminal, scratch, words); Mason-installed `lua_ls` and `elixirls`; blink.cmp completion; conform.nvim formatting (stylua, mix, prettier); system clipboard; `æ`/`ø`/`å` stand in for `[`/`]`/`@` on the Danish layout; `<leader>h` opens a keymap cheat sheet |
+| `riftborders` | Catppuccin Lavender border around the focused window only, never on World of Warcraft |
 | `ssh` | Keychain agent, hardened algorithms |
 | `zsh` | zimfw with the minimal prompt, completions, fzf-tab, syntax highlighting, substring search and autosuggestions; fzf, zoxide |
 
@@ -57,8 +59,8 @@ cd ~/dotfiles && ./install
 
 `install` lists what [`Brewfile`](Brewfile) declares but the machine lacks, asks once, and runs
 `brew bundle install --no-upgrade`; upgrades stay a deliberate `brew upgrade`. It mirrors the machine 1:1 (formulae,
-casks and App Store apps). The only third-party taps are `d12frosted/emacs-plus` and `gigalixir/brew`, both declared
-`trusted: true`.
+casks and App Store apps). The only third-party taps are `acsandmann/tap`,
+`anthonymaley/musictui`, `gigalixir/brew`, `nikitabobko/tap` and `rdrkr/tap`, all declared `trusted: true`.
 
 ## Machine-local files
 
@@ -75,18 +77,21 @@ Untracked and optional; each is read only if it exists.
 | Area | Changes |
 |------|---------|
 | Finder | Extensions, path and status bars; list view, folders first; new windows at home; empty desktop; visible `~/Library`; Trash emptied after 30 days; no `.DS_Store` on network or USB volumes |
-| Dock & desktop | 46 px tiles magnifying to 106 px, no recents, Spaces keep their order, no Quick Note hot corner, wallpaper click keeps windows |
-| Keyboard | Key repeat faster than System Settings allows, no accent picker, no text substitutions, full keyboard access, Globe key off |
+| Dock & desktop | Hidden on the left edge, 36 px tiles magnifying to 64 px, no recents, Spaces keep their order, no Quick Note hot corner, wallpaper click keeps windows; Mission Control groups windows by app, no drag-to-edge tiling, no window-opening animation, ctrl-cmd-drag moves windows |
+| Keyboard | Fastest key repeat System Settings allows, no accent picker, no text substitutions, full keyboard access, Globe key off; Hyperkey makes Caps Lock Esc on tap and ⌃⌥⌘ on hold (launch at login stays a toggle in its settings) |
 | Screenshots | To the clipboard without a shadow; recordings to `~/Pictures/Screenshots` |
 | Miscellaneous | Expanded save and print dialogs, local saves instead of iCloud, no swipe navigation, seconds in the clock, no Time Machine prompts, plain-text TextEdit |
 | Gatekeeper | Optional: no first-run warning for downloaded apps. Skipped by `--yes` unless `--allow-insecure` |
 
 ## Privacy
 
-Telemetry is off for dotnet, azure-cli and Homebrew (`.zprofile`), gh (`config.yml`) and Claude Code (its settings
-`env`). The vendored statusline calls only Anthropic's usage API; its update check is off.
+Telemetry is off for dotnet, azure-cli and Homebrew (`.zprofile`) and gh (`config.yml`). Claude Code has only error
+reporting off (its settings `env`). The vendored statusline calls only Anthropic's usage API; its update check is off.
 
 ## License
 
-[Unlicense](LICENSE.md), except `claude/.claude/statusline.sh`, vendored under MIT from
-[ClaudeCodeStatusLine](https://github.com/daniel3303/ClaudeCodeStatusLine): Copyright (c) 2025 Daniel Oliveira.
+[Unlicense](LICENSE.md), except these vendored MIT files:
+
+- `claude/.claude/statusline.sh`, from [ClaudeCodeStatusLine](https://github.com/daniel3303/ClaudeCodeStatusLine):
+  Copyright (c) 2025 Daniel Oliveira
+- The btop, Ghostty and k9s themes, from [Catppuccin](https://github.com/catppuccin): Copyright (c) 2021 Catppuccin

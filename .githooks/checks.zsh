@@ -63,16 +63,6 @@ if command -v yq >/dev/null; then
 fi
 
 
-# --- Emacs Lisp ---
-# An unbalanced form ends init.el mid-file: Emacs keeps what it already evaluated and skips the rest.
-if command -v emacs >/dev/null; then
-    for f in ${(M)files:#*.el}; do
-        emacs --batch -Q --eval '(with-temp-buffer (insert-file-contents (pop command-line-args-left)) (emacs-lisp-mode) (check-parens))' \
-            =(content $f) >/dev/null 2>&1 || problem "unbalanced Emacs Lisp: $f"
-    done
-fi
-
-
 # --- Ghostty ---
 # =(…) only expands as a whole word, hence the anonymous function.
 ghostty=/Applications/Ghostty.app/Contents/MacOS/ghostty

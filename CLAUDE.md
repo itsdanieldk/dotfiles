@@ -14,8 +14,8 @@ Each non-hidden top-level dir is a stow package mirroring `$HOME` (`zsh/.zshrc` 
 - **`--no-folding` is mandatory**, or `~/.ssh` and `~/.claude` become repo symlinks and apps write secrets into git.
 - A new file needs a re-stow: `stow -d ~/dotfiles -t ~ --no-folding -R <pkg>`. Edits apply at once.
 - Adding or removing a package: update the README's package table.
-- No `.stow-local-ignore`: it replaces stow's defaults, which skip Emacs's `*~`, `#*#` and `.#*`.
-- Notes for `install`, the Brewfile, shell/ssh/git load order and Emacs are path-scoped rules in `.claude/rules/`.
+- No `.stow-local-ignore`: it replaces stow's defaults, which skip VCS files and `*~` backups.
+- Notes for `install`, the Brewfile, and shell/ssh/git load order are path-scoped rules in `.claude/rules/`.
 
 ## Checks
 
@@ -23,7 +23,7 @@ Each non-hidden top-level dir is a stow package mirroring `$HOME` (`zsh/.zshrc` 
 
 ## Secrets and ignores
 
-- `/.gitignore` allowlists inside `ssh/`, `claude/`, `gh/`, `k9s/`, `emacs/` and `git/`: **a new tracked file there needs its own `!` line.**
+- `/.gitignore` allowlists inside `ssh/`, `claude/`, `gh/`, `k9s/` and `git/`: **a new tracked file there needs its own `!` line.**
 - `git/.config/git/config-work` and `claude/.claude/CLAUDE.md` stay untracked.
 - `git/.config/git/ignore` applies to every repo on the machine; keep it conservative.
 
@@ -38,3 +38,4 @@ Each non-hidden top-level dir is a stow package mirroring `$HOME` (`zsh/.zshrc` 
 MIT, listed in `LICENSE.md` and the README; keep their licence headers.
 
 - `claude/.claude/statusline.sh` (ClaudeCodeStatusLine): stay bash 3.2-compatible, don't restyle.
+- The btop, Ghostty and k9s Catppuccin Frappé themes; the full MIT text is in `LICENSE.md`.

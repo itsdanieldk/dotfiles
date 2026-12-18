@@ -42,7 +42,7 @@ return {
       end, "Blame line")
       map("n", "<leader>gd", gitsigns.diffthis, "Diff against index")
       map("n", "<leader>gD", function()
-        gitsigns.diffthis("~")
+        gitsigns.diffthis("HEAD")
       end, "Diff against last commit")
       map("n", "<leader>gq", function()
         gitsigns.setqflist("all")

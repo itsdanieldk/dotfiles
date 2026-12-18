@@ -1,0 +1,8 @@
+# ============================================================
+# riftborders
+# ============================================================
+# Run `riftborders reload` after editing.
+color = "#babbf199"  # Frappé Lavender at 60%
+inactive_color = "#00000000"
+width = 2
+exclude_apps = ["com.blizzard.worldofwarcraft"]

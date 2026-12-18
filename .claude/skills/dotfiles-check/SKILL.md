@@ -4,7 +4,7 @@ description: Verify this dotfiles repo — zsh syntax, Brewfile validity with br
 ---
 
 The pre-commit hook and CI run `.githooks/checks.zsh` (zsh syntax, Brewfile lines and duplicates,
-JSON/YAML/TOML parsing, Emacs Lisp parens, shellcheck, stylua, gitleaks); this is the full check on top. Run every check, then report once, grouped.
+JSON/YAML/TOML parsing, shellcheck, stylua, gitleaks); this is the full check on top. Run every check, then report once, grouped.
 **Read-only and dry runs only — never the real `stow`, `./install` or `brew`.**
 
 ## 1. Syntax and config validation
@@ -54,11 +54,6 @@ to a default — that is how a missing colorscheme went unnoticed. Walk the disk
         done
     }
 
-**Shadowed Emacs config.** Any of these makes Emacs ignore `~/.config/emacs`, linked or not, so this
-must print nothing:
-
-    ls -d ~/.emacs.d ~/.emacs ~/.emacs.el 2>/dev/null
-
 **Dangling links.** stow only unlinks what a package still contains, so deleted files strand theirs:
 
     find ~ -maxdepth 1 -type l ! -exec test -e {} \; -print
@@ -66,7 +61,7 @@ must print nothing:
 
 ## 4. Secrets
 
-Every tracked file in `ssh/`, `claude/`, `gh/`, `k9s/`, `emacs/` and `git/.config/git/` needs a `!` re-include (`git check-ignore --no-index -v <path>`);
+Every tracked file in `ssh/`, `claude/`, `gh/`, `k9s/` and `git/.config/git/` needs a `!` re-include (`git check-ignore --no-index -v <path>`);
 `config-work` and `claude/.claude/CLAUDE.md` are ignored on purpose and must stay untracked. Nothing sensitive may be tracked: keys,
 `known_hosts`, `.credentials.json`, history files. The repo is public, so scan history and the
 uncommitted changes:

@@ -2,8 +2,11 @@
 # Taps
 # ============================================================
 # trusted: true is the trust decision; brew bundle applies it before loading the tap.
-tap "d12frosted/emacs-plus", trusted: true
+tap "acsandmann/tap", trusted: true
+tap "anthonymaley/musictui", trusted: true
 tap "gigalixir/brew", trusted: true
+tap "nikitabobko/tap", trusted: true
+tap "rdrkr/tap", trusted: true
 
 
 # ============================================================
@@ -69,6 +72,9 @@ brew "postgresql@17"  # kebabholdet's prod and CI major; keg-only, .zprofile add
 # --- Hosting ---
 brew "gigalixir"
 
+# --- Media ---
+brew "musictui"
+
 # --- Authoring & linting ---
 brew "actionlint"
 brew "gitleaks"
@@ -89,7 +95,6 @@ cask "font-iosevka-nerd-font"
 cask "font-iosevka-term-nerd-font"
 
 # --- Terminal & editors ---
-cask "emacs-plus-app"
 cask "ghostty"
 cask "jetbrains-toolbox"
 cask "visual-studio-code"
@@ -120,6 +125,12 @@ cask "curseforge"
 
 # --- Windows compatibility ---
 cask "crossover"
+
+# --- Window management ---
+cask "aerospace"
+cask "aerospacebar"
+cask "hyperkey"
+brew "riftborders"
 
 # --- System & hardware ---
 cask "focusrite-control-2"

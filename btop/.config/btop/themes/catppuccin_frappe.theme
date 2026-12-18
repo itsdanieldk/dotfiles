@@ -1,3 +1,6 @@
+# Catppuccin Frappé for btop, from https://github.com/catppuccin/btop (themes/).
+# MIT License, Copyright (c) 2021 Catppuccin
+
 # Main background
 theme[main_bg]="#303446"
 

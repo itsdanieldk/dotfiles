@@ -78,7 +78,7 @@
 [log]
     follow = true
 [blame]
-    markUnreachableLines = true
+    markUnblamableLines = true
 [help]
     autocorrect = prompt
 [branch]

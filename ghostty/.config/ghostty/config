@@ -62,6 +62,9 @@ keybind = cmd+shift+l=toggle_split_zoom
 # Reload config
 keybind = cmd+shift+r=reload_config
 
+# Quick terminal: Caps Lock+Enter (Hyperkey). global: needs the Accessibility permission.
+keybind = global:ctrl+alt+cmd+enter=toggle_quick_terminal
+
 # cmd+f is Ghostty's own scrollback search — no keybind needed.
 
 

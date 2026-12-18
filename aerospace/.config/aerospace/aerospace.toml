@@ -1,0 +1,116 @@
+# ============================================================
+# AeroSpace
+# ============================================================
+# Based on upstream docs/config-examples/default-config.toml (v0.22.2-Beta), with alt moved to Caps Lock.
+config-version = 2
+
+after-startup-command = ['exec-and-forget open -a AeroSpaceBar', 'exec-and-forget riftborders']
+start-at-login = true
+auto-reload-config = false
+
+enable-normalization-flatten-containers = true
+enable-normalization-opposite-orientation-for-nested-containers = true
+
+accordion-padding = 30
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'auto'
+
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+automatically-unhide-macos-hidden-apps = true  # a stray cmd-h drops the window out of the tiling
+
+persistent-workspaces = ["1·Web", "2·Term", "3·Code", "4·Games", "5·Chat", "6·AI"]  # the bar sorts by name, so keep the digit
+
+on-mode-changed = ""
+focus-follows-mouse.enabled = false
+
+# Key names are US positions: on Danish, minus is +, slash is -, semicolon is æ.
+key-mapping.preset = 'qwerty'
+
+gaps.inner.horizontal = 8
+gaps.inner.vertical =   8
+gaps.outer.left =       8
+gaps.outer.bottom =     8
+gaps.outer.top =        8
+gaps.outer.right =      8
+
+
+# ============================================================
+# Window rules
+# ============================================================
+# First match wins.
+on-window-detected = [
+    { if = 'test %{app-bundle-id} = com.apple.Safari', run = 'move-node-to-workspace 1·Web' },
+    { if = 'test %{app-bundle-id} = com.mitchellh.ghostty', run = 'move-node-to-workspace 2·Term' },
+    { if = 'test %{app-bundle-id} = com.microsoft.VSCode', run = 'move-node-to-workspace 3·Code' },
+    { if = 'test %{app-bundle-id} = com.jetbrains.rider', run = 'move-node-to-workspace 3·Code' },
+    { if = 'test %{app-bundle-id} = net.battle.app', run = ['layout floating', 'move-node-to-workspace 4·Games'] },
+    { if = 'test %{app-bundle-id} = com.blizzard.worldofwarcraft', run = ['layout floating', 'move-node-to-workspace 4·Games'] },
+    { if = 'test %{app-bundle-id} ~= codeweavers', run = ['layout floating', 'move-node-to-workspace 4·Games'] },  # CrossOver and its Windows apps, Steam included
+    { if = 'test %{app-bundle-id} = com.hnc.Discord', run = 'move-node-to-workspace 5·Chat' },
+    { if = 'test %{app-bundle-id} = com.anthropic.claudefordesktop', run = 'move-node-to-workspace 6·AI' },
+
+    { if = 'test %{app-bundle-id} = com.apple.systempreferences', run = 'layout floating' },
+    { if = 'test %{app-bundle-id} = com.colliderli.iina', run = 'layout floating' },
+    { if = 'test %{app-bundle-id} = com.overwolf.curseforge', run = 'layout floating' },
+]
+
+
+# ============================================================
+# Main mode
+# ============================================================
+# Caps Lock is cmd-alt-ctrl via Hyperkey (Shift left out). On Danish, alt would take Option+digit ([ ] { } \)
+# and Ghostty's Meta; ctrl-alt would take ctrl-[ (typed ctrl-Option-8).
+[mode.main.binding]
+    cmd-alt-ctrl-period = 'layout tiles horizontal vertical'
+    cmd-alt-ctrl-comma = 'layout accordion horizontal vertical'
+    cmd-alt-ctrl-f = 'fullscreen'
+
+    cmd-alt-ctrl-h = 'focus left'
+    cmd-alt-ctrl-j = 'focus down'
+    cmd-alt-ctrl-k = 'focus up'
+    cmd-alt-ctrl-l = 'focus right'
+
+    cmd-alt-ctrl-shift-h = 'move left'
+    cmd-alt-ctrl-shift-j = 'move down'
+    cmd-alt-ctrl-shift-k = 'move up'
+    cmd-alt-ctrl-shift-l = 'move right'
+
+    cmd-alt-ctrl-minus = 'resize smart +50'  # the + key
+    cmd-alt-ctrl-slash = 'resize smart -50'  # the - key
+    cmd-alt-ctrl-0 = 'balance-sizes'
+
+    cmd-alt-ctrl-1 = 'workspace 1·Web'
+    cmd-alt-ctrl-2 = 'workspace 2·Term'
+    cmd-alt-ctrl-3 = 'workspace 3·Code'
+    cmd-alt-ctrl-4 = 'workspace 4·Games'
+    cmd-alt-ctrl-5 = 'workspace 5·Chat'
+    cmd-alt-ctrl-6 = 'workspace 6·AI'
+
+    cmd-alt-ctrl-shift-1 = 'move-node-to-workspace 1·Web'
+    cmd-alt-ctrl-shift-2 = 'move-node-to-workspace 2·Term'
+    cmd-alt-ctrl-shift-3 = 'move-node-to-workspace 3·Code'
+    cmd-alt-ctrl-shift-4 = 'move-node-to-workspace 4·Games'
+    cmd-alt-ctrl-shift-5 = 'move-node-to-workspace 5·Chat'
+    cmd-alt-ctrl-shift-6 = 'move-node-to-workspace 6·AI'
+
+    cmd-alt-ctrl-tab = 'workspace-back-and-forth'
+
+    cmd-alt-ctrl-b = 'exec-and-forget open -a Safari'
+    cmd-alt-ctrl-c = 'exec-and-forget open -a "Visual Studio Code"'
+    cmd-alt-ctrl-t = 'exec-and-forget open -a Ghostty'
+
+    cmd-alt-ctrl-shift-semicolon = 'mode service'
+
+
+# ============================================================
+# Service mode
+# ============================================================
+[mode.service.binding]
+    esc = ['reload-config', 'mode main']
+    r = ['flatten-workspace-tree', 'mode main']
+    f = ['layout floating tiling', 'mode main']
+
+    cmd-alt-ctrl-shift-h = ['join-with left', 'mode main']
+    cmd-alt-ctrl-shift-j = ['join-with down', 'mode main']
+    cmd-alt-ctrl-shift-k = ['join-with up', 'mode main']
+    cmd-alt-ctrl-shift-l = ['join-with right', 'mode main']
