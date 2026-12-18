@@ -1,3 +1,9 @@
+local function pick(picker, opts)
+  return function()
+    require("telescope.builtin")[picker](opts)
+  end
+end
+
 return {
   "nvim-telescope/telescope.nvim",
   version = "*",
@@ -7,11 +13,42 @@ return {
     "nvim-telescope/telescope-ui-select.nvim",
   },
   cmd = "Telescope",
+  -- LazyVim's layout: <leader>f files, <leader>s search.
   keys = {
-    { "<leader>ff", "<cmd>Telescope find_files<CR>", desc = "Find files" },
-    { "<leader>fg", "<cmd>Telescope live_grep<CR>", desc = "Live grep" },
-    { "<leader>fb", "<cmd>Telescope buffers<CR>", desc = "Buffers" },
-    { "<leader>fh", "<cmd>Telescope help_tags<CR>", desc = "Help tags" },
+    { "<leader><space>", pick("find_files"), desc = "Find files" },
+    { "<leader>,", pick("buffers", { sort_mru = true, sort_lastused = true }), desc = "Buffers" }, -- <CR> = alternate
+    { "<leader>/", pick("live_grep"), desc = "Grep" },
+    { "<leader>:", pick("command_history"), desc = "Command history" },
+
+    { "<leader>ff", pick("find_files"), desc = "Files" },
+    { "<leader>fg", pick("git_files"), desc = "Git files" },
+    { "<leader>fr", pick("oldfiles"), desc = "Recent" },
+    { "<leader>fR", pick("oldfiles", { only_cwd = true }), desc = "Recent (cwd)" },
+    {
+      "<leader>fb",
+      pick("buffers", { sort_mru = true, sort_lastused = true, ignore_current_buffer = true }),
+      desc = "Buffers",
+    },
+    { "<leader>fc", pick("find_files", { cwd = vim.fn.stdpath("config") }), desc = "Config files" },
+
+    { "<leader>sg", pick("live_grep"), desc = "Grep" },
+    { "<leader>sw", pick("grep_string", { word_match = "-w" }), desc = "Word" },
+    { "<leader>sw", pick("grep_string"), mode = "x", desc = "Selection" },
+    { "<leader>sb", pick("current_buffer_fuzzy_find"), desc = "Buffer lines" },
+    { "<leader>sh", pick("help_tags"), desc = "Help" },
+    { "<leader>sk", pick("keymaps"), desc = "Keymaps" },
+    { "<leader>sC", pick("commands"), desc = "Commands" },
+    { "<leader>sc", pick("command_history"), desc = "Command history" },
+    { "<leader>sd", pick("diagnostics"), desc = "Diagnostics" },
+    { "<leader>sD", pick("diagnostics", { bufnr = 0 }), desc = "Buffer diagnostics" },
+    { "<leader>ss", pick("lsp_document_symbols"), desc = "Symbols" },
+    { "<leader>sS", pick("lsp_dynamic_workspace_symbols"), desc = "Workspace symbols" },
+    { "<leader>sm", pick("marks"), desc = "Marks" },
+    { '<leader>s"', pick("registers"), desc = "Registers" },
+    { "<leader>sj", pick("jumplist"), desc = "Jumplist" },
+    { "<leader>sq", pick("quickfix"), desc = "Quickfix list" },
+    { "<leader>sl", pick("loclist"), desc = "Location list" },
+    { "<leader>sR", pick("resume"), desc = "Resume" },
   },
   init = function()
     -- Telescope is lazy-loaded, so load it on the first vim.ui.select (e.g. code actions);

@@ -42,12 +42,12 @@ cd ~/dotfiles && ./install
 | `claude` | Claude Code settings that deny reads of keys, credentials and `.env` files, and git, GitHub and deploy writes; a vendored statusline |
 | `emacs` | Terminal Emacs (emacs-plus, run with `-nw`): wombat, editorconfig, MELPA and `use-package`; Customize writes to an untracked `custom.el` |
 | `gh` | GitHub CLI config; the token in `hosts.yml` stays untracked |
-| `ghostty` | IosevkaTerm Nerd Font Mono; left Option as Alt, so right Option still types Danish characters; notifies when a command over 45s finishes in an unfocused tab; `ctrl+shift+space` vi mode for scrollback, search and splits |
+| `ghostty` | IosevkaTerm Nerd Font Mono; left Option as Alt, so right Option still types Danish characters; `ctrl+shift+space` vi mode for scrollback, search and splits |
 | `git` | delta, LFS, SSH-signed commits and tags, global ignore |
 | `hushlogin` | Silences "Last login" |
 | `k9s` | Transparent Catppuccin skin; `.zprofile` points `K9S_CONFIG_DIR` at `~/.config/k9s` |
 | `lazygit` | Catppuccin theme, delta diffs |
-| `nvim` | lazy.nvim with Catppuccin, lualine, Neo-tree, Telescope, Treesitter, gitsigns, which-key and snacks (dashboard, notifier, zen); Mason-installed `lua_ls` and `elixirls`; blink.cmp completion; conform.nvim formatting (stylua, mix, prettier); system clipboard; `æ`/`ø` stand in for `[`/`]` on the Danish layout |
+| `nvim` | lazy.nvim with Catppuccin, lualine, Neo-tree, Telescope, Treesitter, gitsigns, which-key and snacks (dashboard, notifier, zen, lazygit, terminal, scratch, words); Mason-installed `lua_ls` and `elixirls`; blink.cmp completion; conform.nvim formatting (stylua, mix, prettier); system clipboard; `æ`/`ø`/`å` stand in for `[`/`]`/`@` on the Danish layout; `<leader>h` opens a keymap cheat sheet |
 | `ssh` | Keychain agent, hardened algorithms |
 | `zsh` | zimfw with the minimal prompt, completions, fzf-tab, syntax highlighting, substring search and autosuggestions; fzf, zoxide |
 

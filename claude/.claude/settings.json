@@ -1,7 +1,6 @@
 {
   "env": {
     "STATUSLINE_CHECK_UPDATES": "false",
-    "DISABLE_TELEMETRY": "1",
     "DISABLE_ERROR_REPORTING": "1",
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
@@ -163,5 +162,18 @@
   "tui": "fullscreen",
   "skipWorkflowUsageWarning": true,
   "theme": "auto",
-  "agentPushNotifEnabled": true
+  "editorMode": "vim",
+  "agentPushNotifEnabled": true,
+  "autoMode": {
+    "environment": [
+      "$defaults",
+      "**Organization**: none (a personal Mac: personal projects and the ~/dotfiles repo)"
+    ],
+    "soft_deny": [
+      "$defaults",
+      "Bash(./install:*) in ~/dotfiles — mutates the live machine per repo CLAUDE.md",
+      "Bash(stow:*) in ~/dotfiles outside dry-run flags (-n) — live stow run can fold directories and leak secrets into git without --no-folding",
+      "Bash(brew install:*) / Bash(brew bundle:*) in ~/dotfiles — repo CLAUDE.md forbids mutating the live machine via Brewfile installs"
+    ]
+  }
 }

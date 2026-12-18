@@ -14,6 +14,9 @@ vim.o.splitbelow = true
 vim.o.list = true
 vim.o.listchars = "tab:» ,trail:·,nbsp:␣"
 
+-- Danish [ ] { } @ need right Option. Since 0.13 langmap also triggers mappings (øø reaches ]]).
+vim.o.langmap = "æ[,ø],Æ{,Ø},å@"
+
 vim.o.ignorecase = true
 vim.o.smartcase = true
 

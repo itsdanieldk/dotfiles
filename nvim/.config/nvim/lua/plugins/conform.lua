@@ -33,7 +33,11 @@ return {
       stylua = { require_cwd = true }, -- only under a stylua.toml: its default is tabs
       prettier = { require_cwd = true }, -- only in projects that configure prettier
     },
-    format_on_save = { timeout_ms = 1000 }, -- mix takes ~0.2s; Phoenix's HEEx formatter plugin is slower
+    format_on_save = function(bufnr)
+      if vim.g.autoformat ~= false and vim.b[bufnr].autoformat ~= false then -- <leader>uf / uF
+        return { timeout_ms = 1000 } -- mix takes ~0.2s; Phoenix's HEEx formatter plugin is slower
+      end
+    end,
     notify_no_formatters = false, -- require_cwd skips would warn once per filetype
   },
 }

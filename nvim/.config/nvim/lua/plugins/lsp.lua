@@ -1,7 +1,11 @@
 return {
   "mason-org/mason-lspconfig.nvim",
   dependencies = {
-    { "mason-org/mason.nvim", opts = {} }, -- must be set up before mason-lspconfig
+    { -- must be set up before mason-lspconfig
+      "mason-org/mason.nvim",
+      opts = {},
+      keys = { { "<leader>cm", "<Cmd>Mason<CR>", desc = "Mason" } },
+    },
     "neovim/nvim-lspconfig",
   },
   opts = {
@@ -18,16 +22,33 @@ return {
       },
     })
 
-    vim.diagnostic.config({ virtual_text = true })
+    vim.diagnostic.config({
+      virtual_text = true,
+      jump = { -- ]d ]e ]w show the full message, not just the truncated virtual text
+        on_jump = function(diagnostic, bufnr)
+          if diagnostic then
+            vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+          end
+        end,
+      },
+    })
 
     vim.api.nvim_create_autocmd("LspAttach", {
       group = vim.api.nvim_create_augroup("lsp-attach", { clear = true }),
       callback = function(args)
-        local map = function(mode, lhs, rhs, desc)
-          vim.keymap.set(mode, lhs, rhs, { buffer = args.buf, desc = desc })
+        -- Native g/gr keys, but through Telescope for preview and filtering. gra, grn, K stay native.
+        local function pick(lhs, picker, desc, opts)
+          vim.keymap.set("n", lhs, function()
+            require("telescope.builtin")[picker](opts)
+          end, { buf = args.buf, desc = desc })
         end
-        map("n", "gd", vim.lsp.buf.definition, "Go to definition")
-        map({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "Code action")
+        local reuse = { reuse_win = true }
+        pick("gd", "lsp_definitions", "Go to definition", reuse)
+        pick("grr", "lsp_references", "References")
+        pick("gri", "lsp_implementations", "Implementations", reuse)
+        pick("grt", "lsp_type_definitions", "Type definitions", reuse)
+        pick("gO", "lsp_document_symbols", "Document symbols")
+        vim.keymap.set("n", "gD", vim.lsp.buf.declaration, { buf = args.buf, desc = "Go to declaration" })
       end,
     })
 
